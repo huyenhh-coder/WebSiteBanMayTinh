@@ -1,0 +1,142 @@
+﻿@using WebSite.Models;
+@{
+    ViewBag.Title = "Chi tiết đơn hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    DonHang dh = (DonHang)ViewData["dh"];
+}
+<div class="row">
+    <div class="col-md-10 col-md-offset-1">
+
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <h4 style="margin:0;">
+                    <i class="fas fa-file-alt"></i>
+                    Chi tiết đơn hàng <strong>#@dh.MaDH</strong>
+                </h4>
+            </div>
+            <div class="panel-body">
+
+                <div class="row" style="margin-bottom: 20px;">
+                    <div class="col-md-6">
+                        <table class="table table-condensed" style="margin-bottom:0;">
+                            <tr>
+                                <td width="130"><strong>Mã đơn hàng</strong></td>
+                                <td>#@dh.MaDH</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Người mua</strong></td>
+                                <td>
+                                    <a href="~/Admin/TaiKhoan/Info/@dh.MaTK">@dh.HoTen</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Ngày đặt</strong></td>
+                                <td>@dh.NgayDat</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6 text-right">
+                        <p style="font-size:16px; margin-bottom: 8px;">
+                            Trạng thái:
+                            @if (dh.TinTrang == 1)
+                            {
+                                <span class="label label-success" style="font-size:14px;">Đã giao</span>
+                            }
+                            else
+                            {
+                                <span class="label label-warning" style="font-size:14px;">Chờ duyệt</span>
+                            }
+                        </p>
+                        <p style="font-size:20px;">
+                            Tổng tiền: <strong class="text-danger">@dh.TongTien.ToString("N0") VNĐ</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr class="active">
+                            <th width="8%" class="text-center">Hình ảnh</th>
+                            <th>Tên sản phẩm</th>
+                            <th width="12%" class="text-center">Mã SP</th>
+                            <th width="12%" class="text-center">Số lượng</th>
+                            <th width="18%" class="text-right">Đơn giá</th>
+                            <th width="18%" class="text-right">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (dh.DanhSachSanPham == null || dh.DanhSachSanPham.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">Không có sản phẩm trong đơn hàng này.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var sp in dh.DanhSachSanPham)
+                            {
+                                <tr>
+                                    <td class="text-center" style="vertical-align:middle;">
+                                        <img src="~/Image/@(sp.MaSP)_0.png" style="width:55px; border-radius:4px;" />
+                                    </td>
+                                    <td style="vertical-align:middle;">
+                                        <strong>@sp.TenSP</strong>
+                                    </td>
+                                    <td class="text-center" style="vertical-align:middle;">
+                                        @sp.MaSP
+                                    </td>
+                                    <td class="text-center" style="vertical-align:middle;">
+                                        @sp.SoLuong
+                                    </td>
+                                    <td class="text-right" style="vertical-align:middle;">
+                                        @sp.GiaMua.ToString("N0") VNĐ
+                                    </td>
+                                    <td class="text-right" style="vertical-align:middle;">
+                                        <strong>@((sp.GiaMua * sp.SoLuong).ToString("N0")) VNĐ</strong>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="5" class="text-right"><strong>Tổng cộng:</strong></td>
+                            <td class="text-right">
+                                <strong class="text-danger" style="font-size:16px;">@dh.TongTien.ToString("N0") VNĐ</strong>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div class="row" style="margin-top: 15px;">
+                    <div class="col-md-12">
+                        <a href="~/Admin/DonHang/Index" class="btn btn-default">
+                            <i class="fas fa-arrow-left"></i> Quay lại
+                        </a>
+
+                        @if (dh.TinTrang == 0)
+                        {
+                            <form action="~/Admin/DonHang/UpdateStatus" method="post" style="display:inline; margin-left:8px;">
+                                <input type="hidden" name="id" value="@dh.MaDH" />
+                                <input type="hidden" name="status" value="1" />
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-check"></i> Xác nhận đã giao
+                                </button>
+                            </form>
+                        }
+
+                        <form action="~/Admin/DonHang/Delete" method="post" style="display:inline; margin-left:8px;"
+                              onsubmit="return confirm('Bạn chắc chắn xóa đơn hàng #@dh.MaDH?');">
+                            <input type="hidden" name="id" value="@dh.MaDH" />
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Xóa đơn hàng
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>

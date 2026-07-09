@@ -1,0 +1,90 @@
+﻿@using WebSite.Models;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    List<DonHang> lst = (List<DonHang>)ViewData["lst"];
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                Danh sách đơn hàng
+            </div>
+            <div class="panel-body">
+
+                <table class="table table-striped table-bordered table-hover" id="dataTables">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Mã đơn</th>
+                            <th>Người mua</th>
+                            <th>Ngày đặt</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (lst == null || lst.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center">Không có đơn hàng nào!</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            for (int i = 0; i < lst.Count; i++)
+                            {
+                                <tr class="text-center">
+                                    <td>@(i + 1)</td>
+                                    <td>
+                                        <a href="~/Admin/DonHang/Detail/@lst[i].MaDH"><strong>#@lst[i].MaDH</strong></a>
+                                    </td>
+                                    <td>
+                                        <a href="~/Admin/TaiKhoan/Info/@lst[i].MaTK"><strong>@lst[i].HoTen</strong></a>
+                                    </td>
+                                    <td>@lst[i].NgayDat</td>
+                                    <td class="text-right">
+                                        <strong>@lst[i].TongTien.ToString("N0") VNĐ</strong>
+                                    </td>
+                                    <td>
+                                        @if (lst[i].TinTrang == 1)
+                                        {
+                                            <span class="label label-success">Đã giao</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="label label-warning">Chờ duyệt</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (lst[i].TinTrang == 0)
+                                        {
+                                            <form action="~/Admin/DonHang/UpdateStatus" method="post" style="display:inline;">
+                                                <input type="hidden" name="id" value="@lst[i].MaDH" />
+                                                <input type="hidden" name="status" value="1" />
+                                                <button type="submit" class="btn btn-success btn-xs">Duyệt</button>
+                                            </form>
+                                        }
+
+                                        <form action="~/Admin/DonHang/Delete" method="post" style="display:inline;" onsubmit="return confirm('Bạn chắc chắn xóa đơn hàng này?');">
+                                            <input type="hidden" name="id" value="@lst[i].MaDH" />
+                                            <button type="submit" class="btn btn-danger btn-xs"><i class="fas fa-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        $('#dataTables').DataTable({
+            responsive: true
+        });
+    });
+</script>

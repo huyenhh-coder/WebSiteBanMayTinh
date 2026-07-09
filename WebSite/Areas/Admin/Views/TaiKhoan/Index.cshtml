@@ -1,0 +1,163 @@
+﻿@using WebSite.Models;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    List<TaiKhoan> lst = (List<TaiKhoan>)ViewData["lst"];
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <div class="row">
+                    <div class="col-md-6 col-sm-6 col-sx-6">
+                        Danh Sách Tài Khoản
+                    </div>
+                    <div class="col-md-6 col-sm-6 col-sx-6 text-right">
+                        <button type="button" class="btn btn-info btn-sm" onclick="openAddModal()">Thêm mới</button>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-body">
+                <table class="table table-striped table-bordered table-hover" id="dataTables">
+                    <thead>
+                        <tr>
+                            <td>STT</td>
+                            <td>Họ Tên</td>
+                            <td>Tên đăng nhập</td>
+                            <td>Email</td>
+                            <td>SĐT</td>
+                            <td>Địa chỉ</td>
+                            <td>Loại tài khoản</td>
+                            <td>Hành động</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < lst.Count; i++)
+                        {
+                            <tr>
+                                <td><a href="~/Admin/Taikhoan/Info?id=@lst[i].MaTK" class="link-primary">@(i + 1)</a></td>
+                                <td>@lst[i].HoTen</td>
+                                <td>@lst[i].TenTK</td>
+                                <td>@lst[i].Email</td>
+                                <td>@lst[i].SDT</td>
+                                <td>@lst[i].DiaChi</td>
+                                @if (@lst[i].Quyen == 0)
+                                {
+                                    <td>Khách hàng</td>
+                                }
+                                else
+                                {
+                                    <td>Quản trị</td>
+                                }
+                                <td>
+                                    <button class="btn btn-primary btn-sm"
+                                            onclick="openEditModal('@lst[i].MaTK', '@lst[i].TenTK', '@lst[i].HoTen', '@lst[i].Email', '@lst[i].SDT', '@lst[i].DiaChi', '@lst[i].Quyen')">
+                                        Edit
+                                    </button>
+
+                                    <a class="btn btn-danger btn-sm" href="~/Admin/Taikhoan/Delete?id=@lst[i].MaTK" onclick="return confirm('Chắc chắn xoá?');">Delete</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form id="frmTaiKhoan" method="POST" action="">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="myModalLabel">Thông tin tài khoản</h4>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="MaTK" name="MaTK" />
+
+                    <div class="form-group">
+                        <label>Tên đăng nhập:</label>
+                        <input type="text" class="form-control" id="TenTK" name="TenTK" placeholder="Nhập username" required>
+                    </div>
+                    <div class="form-group" id="divMatKhau">
+                        <label>Mật khẩu:</label>
+                        <input type="password" class="form-control" id="MatKhau" name="MatKhau" placeholder="Nhập password">
+                    </div>
+                    <div class="form-group">
+                        <label>Họ Tên:</label>
+                        <input type="text" class="form-control" id="HoTen" name="HoTen" placeholder="Họ và tên" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" class="form-control" id="Email" name="Email" placeholder="Email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>SĐT:</label>
+                        <input type="text" class="form-control" id="SDT" name="SDT" placeholder="Số điện thoại">
+                    </div>
+                    <div class="form-group">
+                        <label>Địa chỉ:</label>
+                        <input type="text" class="form-control" id="DiaChi" name="DiaChi" placeholder="Địa chỉ">
+                    </div>
+                    <div class="form-group">
+                        <label>Loại TK:</label>
+                        <select class="form-control" id="Quyen" name="Quyen">
+                            <option value="1">Quản trị</option>
+                            <option value="0">Khách hàng</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('#dataTables').DataTable({
+            responsive: true
+        });
+    });
+
+    
+    function openAddModal() {
+        $('#myModalLabel').text('Thêm Tài Khoản Mới');
+        $('#frmTaiKhoan').attr('action', '/Admin/TaiKhoan/Create'); 
+
+        $('#MaTK').val('');
+        $('#TenTK').val('');
+        $('#MatKhau').val('');
+        $('#HoTen').val('');
+        $('#Email').val('');
+        $('#SDT').val('');
+        $('#DiaChi').val('');
+        $('#Quyen').val('0');
+
+        $('#divMatKhau').show();
+        $('#myModal').modal('show');
+    }
+
+    
+    function openEditModal(ma, user, name, email, sdt, diachi, role) {
+        $('#myModalLabel').text('Cập nhật tài khoản: ' + user);
+        $('#frmTaiKhoan').attr('action', '/Admin/TaiKhoan/Edit/' + ma);
+
+       
+        $('#MaTK').val(ma);
+        $('#TenTK').val(user);
+        $('#HoTen').val(name);
+        $('#Email').val(email);
+        $('#SDT').val(sdt);
+        $('#DiaChi').val(diachi);
+        $('#Quyen').val(role);
+
+        $('#divMatKhau').hide();
+        $('#myModal').modal('show');
+    }
+</script>

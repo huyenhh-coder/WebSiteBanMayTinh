@@ -1,0 +1,96 @@
+﻿@using WebSite.Models;
+@{
+    ViewBag.Title = "NhaSX";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    List<NhaSX> lst = (List<NhaSX>)ViewData["list"];
+}
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="panel panel-info">
+            <div class="panel-heading"><i class="fa fa-edit fa-fw"></i> Quản lý Nhà Sản Xuất</div>
+            <div class="panel-body">
+
+                <form class="form-inline text-center" action="~/Admin/DanhMuc/insertNhaSX" method="post" style="margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label for="ten">Nhà SX:</label>
+                        <input type="text" class="form-control" name="ten" placeholder="Nhập tên nhà sản xuất" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Thêm mới</button>
+                </form>
+
+                <table class="table table-bordered table-responsive table-striped" id="dataTables">
+                    <thead>
+                        <tr class="text-center">
+                            <th width="12%">Hành động</th>
+                            <th width="8%">STT</th>
+                            <th width="10%">Mã</th>
+                            <th>Tên NSX</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < lst.Count; i++)
+                        {
+                            <tr>
+                                <td class="text-center">
+                                    <button class="btn btn-default btn-sm" onclick="openEditModal('@lst[i].MaSX', '@lst[i].TenSX')">
+                                        <em class="glyphicon glyphicon-edit"></em>
+                                    </button>
+
+                                    <form action="~/Admin/DanhMuc/deleteNhaSX" method="post" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xoá nhà sản xuất này?');">
+                                        <input type="hidden" name="ma" value="@lst[i].MaSX" />
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            <em class="glyphicon glyphicon-trash"></em>
+                                        </button>
+                                    </form>
+                                </td>
+                                <td class="text-center">@(i+1)</td>
+                                <td class="text-center">@lst[i].MaSX</td>
+                                <td>@lst[i].TenSX</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <form id="frmEditNhaSX" method="POST" action="~/Admin/DanhMuc/updateNhaSX">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="editModalLabel">Sửa Nhà Sản Xuất</h4>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="edit_MaSX" name="ma" />
+
+                    <div class="form-group">
+                        <label>Tên Nhà SX:</label>
+                        <input type="text" class="form-control" id="edit_TenSX" name="ten" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-success">Cập nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('#dataTables').DataTable({
+            responsive: true
+        });
+    });
+
+    function openEditModal(ma, ten) {
+        $('#edit_MaSX').val(ma);
+        $('#edit_TenSX').val(ten);
+        $('#editModal').modal('show');
+    }
+</script>
